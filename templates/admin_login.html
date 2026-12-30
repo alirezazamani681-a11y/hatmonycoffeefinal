@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}ورود مدیریت | کافه هارمونی{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <h1>ورود مدیریت</h1>
+  <p class="muted">رمز مدیریت را وارد کنید.</p>
+  <form method="post" class="form">
+    <label>رمز مدیریت <input type="password" name="password" required></label>
+    <button class="btn btn-primary btn-block" type="submit">ورود</button>
+  </form>
+</section>
+{% endblock %}

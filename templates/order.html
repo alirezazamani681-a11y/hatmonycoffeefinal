@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}ثبت سفارش | کافه هارمونی{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>ثبت سفارش</h1>
+  <p>تعداد هر محصول رو انتخاب کن و سفارش رو نهایی کن.</p>
+</section>
+<form method="post" class="order-form">
+  <div class="order-list">
+    {% for p in products %}
+      <div class="order-row">
+        <div class="order-emoji">
+          {% if p.image %}
+            <img src="{{ url_for('product_image', filename=p.image) }}" alt="{{ p.name }}">
+          {% else %}
+            {% set ico = 'espresso' %}
+            {% if p.category == 'چای و دمنوش' %}{% set ico = 'tea' %}
+            {% elif p.category == 'بار سرد' %}{% set ico = 'cold' %}
+            {% elif p.category == 'نوشیدنی' %}{% set ico = 'mint' %}
+            {% elif 'چاکلت' in p.name or 'موکا' in p.name or 'براونی' in p.name %}{% set ico = 'chocolate' %}
+            {% elif 'کیک' in p.name or 'دسر' in p.category %}{% set ico = 'dessert' %}
+            {% elif 'هایپ' in p.name %}{% set ico = 'spark' %}
+            {% endif %}
+            {{ icon(ico) }}
+          {% endif %}
+        </div>
+        <div class="order-info">
+          <b>{{ p.name }}</b>
+          <span class="product-cat">{{ p.category }} • {{ p.price|money }}</span>
+          {% if p.ingredients %}<span class="product-ing">{{ p.ingredients }}</span>{% endif %}
+        </div>
+        <input type="number" min="0" value="0" name="qty_{{ p.id }}"
+               class="qty-input" data-price="{{ p.price }}">
+      </div>
+    {% endfor %}
+  </div>
+  <div class="order-summary">
+    <div><span class="muted">جمع کل</span><b id="totalDisplay" class="total">۰ تومان</b></div>
+    <button class="btn btn-primary" type="submit">ثبت سفارش و ادامه</button>
+  </div>
+</form>
+<script>
+const qtyInputs = document.querySelectorAll('.qty-input');
+const totalDisplay = document.getElementById('totalDisplay');
+function faNum(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'٬').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);}
+function updateTotal(){let s=0;qtyInputs.forEach(i=>{s+=(parseInt(i.value)||0)*(parseInt(i.dataset.price)||0)});totalDisplay.textContent=faNum(s)+' تومان';}
+qtyInputs.forEach(i=>i.addEventListener('input',updateTotal));updateTotal();
+</script>
+{% endblock %}

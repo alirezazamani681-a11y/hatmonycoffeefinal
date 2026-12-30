@@ -1,0 +1,60 @@
+{% macro icon(name, cls='') -%}
+<svg class="ico {{ cls }}" viewBox="0 0 64 64" aria-hidden="true">
+  {%- if name == 'espresso' -%}
+    <g class="steam-g"><path class="steam-p" d="M26 14c-3-4 3-7 0-11"/><path class="steam-p" d="M33 14c-3-4 3-7 0-11"/><path class="steam-p" d="M40 14c-3-4 3-7 0-11"/></g>
+    <path class="cup-b" d="M14 26h32v12a14 14 0 0 1-14 14h-4a14 14 0 0 1-14-14Z"/>
+    <path class="cup-h" d="M46 30h4a6 6 0 0 1 0 12h-4"/><path class="saucer" d="M10 56h44"/><path class="bean-line" d="M28 36c2-3 6-3 8 0"/>
+  {%- elif name == 'tea' -%}
+    <g class="steam-g"><path class="steam-p" d="M24 14c-3-4 3-7 0-11"/><path class="steam-p" d="M34 14c-3-4 3-7 0-11"/></g>
+    <path class="cup-b" d="M14 26h32v10a16 16 0 0 1-16 16 16 16 0 0 1-16-16Z"/>
+    <path class="cup-h" d="M46 30h4a6 6 0 0 1 0 12h-4"/><path class="saucer" d="M12 56h40"/><path class="leaf" d="M30 36c4-2 7 0 8 4-4 1-7 0-8-4Z"/>
+  {%- elif name == 'cold' -%}
+    <rect class="cup-b" x="16" y="20" width="28" height="34" rx="6"/><path class="straw" d="M42 12l6 6-14 14"/>
+    <rect class="ice" x="20" y="26" width="8" height="8" rx="2"/><rect class="ice" x="30" y="32" width="8" height="8" rx="2"/>
+    <path class="bubble" d="M24 46a2 2 0 1 0 4 0"/><path class="bubble" d="M34 44a2 2 0 1 0 4 0"/>
+  {%- elif name == 'dessert' -%}
+    <path class="cup-b" d="M16 26h32l-4 24H20Z"/><path class="saucer" d="M12 56h40"/>
+    <path class="cream" d="M22 26c2-8 18-8 20 0"/><path class="cherry" d="M32 14a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/>
+    <path class="bean-line" d="M26 38h12"/>
+  {%- elif name == 'mint' -%}
+    <path class="leaf-stem" d="M32 56V22"/><path class="leaf" d="M32 34c-10 0-16-6-16-14 10 0 16 6 16 14Z"/><path class="leaf" d="M32 42c10 0 16-6 16-14-10 0-16 6-16 14Z"/>
+  {%- elif name == 'chocolate' -%}
+    <rect class="cup-b" x="16" y="20" width="32" height="32" rx="4"/><path class="bean-line" d="M16 36h32M32 20v32"/>
+  {%- elif name == 'chocolate_gift' -%}
+    <g class="choco-g">
+      <rect class="cup-b" x="14" y="18" width="36" height="32" rx="4"/>
+      <path class="bean-line" d="M14 32h36M32 18v32M24 18v32M40 18v32"/>
+      <path class="choco-shine" d="M18 22l10-4"/>
+      <path class="choco-ribbon" d="M32 10c-5-6-12-4-9 0M32 10c5-6 12-4 9 0"/>
+    </g>
+  {%- elif name == 'spark' -%}
+    <path class="spark" d="M32 8l5 14 14 5-14 5-5 14-5-14-14-5 14-5Z"/>
+  {%- elif name == 'cart' -%}
+    <path class="cup-b" d="M14 26h24v10a12 12 0 0 1-12 12 12 12 0 0 1-12-12Z"/><path class="cup-h" d="M38 30h3a5 5 0 0 1 0 10h-3"/>
+    <path class="cart-handle" d="M8 14h6l4 8"/><path class="cart-wheel" d="M20 52a2 2 0 1 0 4 0M34 52a2 2 0 1 0 4 0"/>
+    <path class="steam-p" d="M22 18c-2-3 2-5 0-8"/><path class="steam-p" d="M30 18c-2-3 2-5 0-8"/>
+  {%- elif name == 'gift' -%}
+    <rect class="cup-b" x="14" y="26" width="36" height="26" rx="3"/><path class="cup-h" d="M14 34h36M32 26v26"/>
+    <path class="gift-bow" d="M32 26c-6-8-16-6-12 0M32 26c6-8 16-6 12 0"/>
+  {%- elif name == 'receipt' -%}
+    <path class="cup-b" d="M18 10h28v44l-7-4-7 4-7-4-7 4Z"/><path class="bean-line" d="M24 22h16M24 30h16M24 38h10"/>
+  {%- elif name == 'coupon' -%}
+    <path class="cup-b" d="M10 24h44v16a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4Z"/><path class="cup-h" d="M32 24v20" stroke-dasharray="3 3"/><circle class="spark" cx="20" cy="34" r="3"/>
+  {%- elif name == 'check' -%}
+    <circle class="cup-b" cx="32" cy="32" r="22"/><path class="cup-h" d="M22 33l7 7 14-14"/>
+  {%- elif name == 'money' -%}
+    <circle class="cup-b" cx="32" cy="32" r="22"/><path class="cup-h" d="M32 22v20M25 28h14M25 36h14"/>
+  {%- elif name == 'users' -%}
+    <circle class="cup-b" cx="24" cy="24" r="8"/><path class="cup-b" d="M12 50a12 12 0 0 1 24 0Z"/>
+    <circle class="cup-h" cx="42" cy="28" r="6"/><path class="cup-h" d="M34 50a10 10 0 0 1 20 0Z"/>
+  {%- elif name == 'pending' -%}
+    <circle class="cup-b" cx="32" cy="32" r="22"/><path class="cup-h" d="M32 18v14l9 6"/>
+  {%- elif name == 'menu' -%}
+    <rect class="cup-b" x="14" y="12" width="36" height="42" rx="4"/><path class="bean-line" d="M22 22h20M22 30h20M22 38h14"/>
+  {%- else -%}
+    <g class="steam-g"><path class="steam-p" d="M26 14c-3-4 3-7 0-11"/><path class="steam-p" d="M33 14c-3-4 3-7 0-11"/><path class="steam-p" d="M40 14c-3-4 3-7 0-11"/></g>
+    <path class="cup-b" d="M14 26h32v12a14 14 0 0 1-14 14h-4a14 14 0 0 1-14-14Z"/><path class="cup-h" d="M46 30h4a6 6 0 0 1 0 12h-4"/>
+    <path class="saucer" d="M10 56h44"/><path class="bean-line" d="M28 36c2-3 6-3 8 0"/>
+  {%- endif -%}
+</svg>
+{%- endmacro %}

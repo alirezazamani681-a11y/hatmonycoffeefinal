@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}ثبت‌نام | کافه هارمونی{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <h1>عضویت در باشگاه هارمونی</h1>
+  <p class="muted">هر ۵ خرید = یک شکلات رایگان 🍫</p>
+  <form method="post" class="form">
+    <label>نام و نام خانوادگی <input type="text" name="name" required></label>
+    <label>شماره موبایل <input type="tel" name="phone" placeholder="09121234567" required></label>
+    <label>رمز عبور (حداقل ۴ کاراکتر) <input type="password" name="password" minlength="4" required></label>
+    <button class="btn btn-primary btn-block" type="submit">ثبت‌نام</button>
+  </form>
+  <p class="auth-foot">حساب داری؟ <a href="{{ url_for('login') }}">وارد شو</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}خانه | {{ CAFE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <span class="kicker">CAFE HARMONY</span>
+    <h1>هر فنجان، یک لحظه هارمونی</h1>
+    <p>قهوه‌های دست‌چین، دمنوش‌های گیاهی و نوشیدنی‌های خنک — همه با عشق در {{ CAFE_NAME }}.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="{{ url_for('menu') }}">{{ icon('menu') }} مشاهدهٔ منوی کامل</a>
+      {% if current_user %}
+        <a class="btn btn-ghost" href="{{ url_for('cart_view') }}">{{ icon('cart') }} سبد خرید</a>
+      {% else %}
+        <a class="btn btn-ghost" href="{{ url_for('register') }}">عضو شوید</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="hero-art">
+    <div class="machine">
+      <div class="machine-top"></div>
+      <div class="machine-body">
+        <div class="machine-light"></div>
+        <div class="machine-spout"></div>
+      </div>
+      <div class="stream"></div>
+      <div class="cup">
+        <div class="cup-body"></div>
+        <div class="cup-handle"></div>
+        <div class="cup-coffee"></div>
+      </div>
+      <div class="steam"><span></span><span></span><span></span></div>
+      <div class="beans">
+        <span class="bean b1"></span><span class="bean b2"></span>
+        <span class="bean b3"></span><span class="bean b4"></span>
+      </div>
+      <div class="saucer"></div>
+    </div>
+
+    <div class="hero-badge">
+      <div class="hero-badge-cup">{{ icon('cup') }}</div>
+      <div>
+        <b>قهوهٔ تازه، هر روز</b>
+        <span>دم‌آوری دستی با دانه‌های منتخب</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="why-section">
+  <h2 class="section-title">چرا از کافه هارمونی خرید کنیم؟</h2>
+
+  <div class="faq">
+    <details class="faq-item">
+      <summary>قهوه‌های دست‌چین و تازه</summary>
+      <p>هر فنجان با دانه‌های تازه و دم‌آوری دقیق آماده می‌شه تا طعم واقعی قهوه رو حس کنی.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>باشگاه مشتریان و جایزه</summary>
+      <p>هر ۳۰۰٬۰۰۰ تومان خرید تأییدشده = ۱ امتیاز؛ هر ۵ امتیاز = یک کوکی رایگان {{ icon('chocolate_gift') }} — خریدهای تو همیشه ارزشمندن.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>پرداخت ساده کارت‌به‌کارت</summary>
+      <p>بدون درگاه پیچیده؛ سفارش بده، کارت‌به‌کارت کن، رسید بفرست و کوپن بگیر.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>تنوع کامل نوشیدنی‌ها</summary>
+      <p>از اسپرسو و لاته تا دمنوش‌های گیاهی و موهیتوهای خنک — برای هر سلیقه‌ای.</p>
+    </details>
+  </div>
+
+  <div class="manager-card">
+    <div class="manager-photo">
+      <img src="{{ url_for('static', filename='manager.jpg') }}" alt="آقا محمد - مدیریت کافه هارمونی">
+    </div>
+    <div class="manager-info">
+      <span class="kicker">MANAGEMENT</span>
+      <h3>{{ MANAGER_TITLE }}</h3>
+      <p>{{ CAFE_ABOUT }}</p>
+      <div class="manager-badges">
+        <span class="badge badge-active">{{ MANAGER_BADGE_1 }}</span>
+        <span class="badge badge-issued">{{ MANAGER_BADGE_2 }}</span>
+        <span class="badge badge-pending">{{ MANAGER_BADGE_3 }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if top %}
+<section class="featured-section">
+  <h2 class="section-title">پرفروش‌های این هفته</h2>
+  <div class="product-grid">
+    {% for t in top %}
+      <div class="product-card">
+        <div class="product-emoji" style="height:80px">
+          {{ icon('espresso') }}
+        </div>
+        <div class="product-body">
+          <h3>{{ t.name }}</h3>
+          <span class="product-cat">{{ t.cnt|fa }} بار سفارش داده شده</span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="featured-section">
+  <h2 class="section-title">محبوب‌ترین‌های کافه</h2>
+  <div class="product-grid">
+    {% for p in products %}
+      <div class="product-card">
+        <div class="product-emoji">
+          {% if p.image %}
+            <img src="{{ url_for('product_image', filename=p.image) }}" alt="{{ p.name }}">
+          {% else %}
+            {{ icon(p.emoji if p.emoji in ['espresso','tea','cold','mint','dessert','chocolate','spark'] else 'cup') }}
+          {% endif %}
+        </div>
+        <div class="product-body">
+          <h3>{{ p.name }}</h3>
+          <span class="product-cat">{{ p.category }}</span>
+          {% if p.ingredients %}<p class="product-ing">🧾 {{ p.ingredients }}</p>{% endif %}
+          {% if p.description %}<p class="product-desc">{{ p.description }}</p>{% endif %}
+          <div class="product-foot">
+            <span class="price">{{ p.price|money }}</span>
+            <form method="post" action="{{ url_for('cart_add', pid=p.id) }}" style="margin-right:auto">
+              <input type="hidden" name="next" value="{{ url_for('index') }}">
+              <button class="btn btn-primary btn-sm" type="submit">+ افزودن به سبد</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% if GALLERY %}
+<section class="gallery-section">
+  <h2 class="section-title">گالری کافه هارمونی</h2>
+  <div class="gallery-grid">
+    {% for g in GALLERY %}
+      <div class="gallery-item">
+        <img src="{{ url_for('gallery_image', filename=g) }}" alt="گالری {{ CAFE_NAME }}">
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="location-section">
+  <h2 class="section-title">کجا هستیم؟</h2>
+  <div class="location-card">
+    <div class="location-info">
+      <div class="loc-row">{{ icon('pending') }} <b>ساعت کاری:</b> {{ CAFE_HOURS }}</div>
+      <div class="loc-row">{{ icon('users') }} <b>شماره تماس:</b> {{ CAFE_PHONE }}</div>
+      <div class="loc-row">{{ icon('check') }} <b>آدرس:</b> {{ CAFE_ADDRESS }}</div>
+      <div class="loc-row">📷 <b>اینستاگرام:</b> @{{ CAFE_INSTAGRAM }}</div>
+      <div class="loc-row">💬 <b>واتساپ:</b> {{ CAFE_WHATSAPP }}</div>
+      {% if CAFE_MAP_URL %}
+        <div class="loc-row" style="margin-top:6px">
+          <a class="btn btn-primary btn-sm" href="{{ CAFE_MAP_URL }}" target="_blank" rel="noopener">
+            📍 مشاهده روی نقشه (نشان)
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

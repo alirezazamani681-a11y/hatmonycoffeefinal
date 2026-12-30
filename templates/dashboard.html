@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}حساب من | کافه هارمونی{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>سلام {{ user.name }} ☕</h1>
+  <p>اینجا سفارش‌ها، کوپن‌ها و امتیازهای جایزه‌ت رو می‌بینی.</p>
+</section>
+
+<section class="reward-card">
+  <div class="reward-head">
+    <h2>باشگاه مشتریان و جایزه</h2>
+    <span class="muted">هر ۳۰۰٬۰۰۰ تومان خرید = ۱ امتیاز • هر ۵ امتیاز = یک کوکی رایگان 🍪</span>
+  </div>
+
+  <div class="reward-steps">
+    {% for i in range(1, REWARD_THRESHOLD + 1) %}
+      <div class="reward-step {% if reward_ready or i <= progress %}done{% endif %}"></div>
+    {% endfor %}
+  </div>
+
+  <div class="reward-meta">
+    <span>امتیاز فعلی: <b style="color:var(--gold-2)">{{ points|fa }}</b></span>
+    {% if reward_ready %}
+      <span>🍪 جایزه آماده است</span>
+    {% else %}
+      <span>پیشرفت: {{ progress|fa }} از {{ REWARD_THRESHOLD|fa }}</span>
+    {% endif %}
+  </div>
+
+  {% if reward_ready %}
+    <div class="reward-ready">🍪 کوکی رایگان آمادهٔ تحویل است — به مسئول کافه نشون بده.</div>
+  {% else %}
+    <p class="muted">{{ remaining|fa }} امتیاز دیگر تا کوکی رایگان.</p>
+  {% endif %}
+
+  <p class="muted small" style="margin-top:10px">
+    مجموع خرید تأییدشده: <b>{{ total_spent|money }}</b>
+  </p>
+</section>
+
+<div class="dash-grid">
+  <section class="dash-card">
+    <h3>سفارش‌های من</h3>
+    {% if orders %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>کد</th><th>اقلام</th><th>مبلغ</th><th>وضعیت</th><th>کوپن</th></tr></thead>
+          <tbody>
+            {% for o in orders %}
+              <tr>
+                <td><b>{{ o.code }}</b></td>
+                <td>{{ o.items }}</td>
+                <td>{{ o.total|money }}</td>
+                <td><span class="badge badge-{{ o.status }}">
+                  {{ {'pending':'در انتظار بررسی','issued':'کوپن صادر شد','used':'استفاده شد','rejected':'رد شد'}[o.status] }}
+                </span></td>
+                <td>{% if o.coupon_code %}<span class="code-pill">{{ o.coupon_code }}</span>{% else %}—{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">هنوز سفارشی نداری. <a href="{{ url_for('menu') }}">برو به منو و اولین سفارش رو ثبت کن!</a></p>
+    {% endif %}
+  </section>
+
+  <section class="dash-card">
+    <h3>کوپن‌های من</h3>
+    {% if coupons %}
+      <ul class="coupon-list">
+        {% for c in coupons %}
+          <li>
+            <span class="code-pill">{{ c.code }}</span>
+            <span class="badge badge-{{ c.status }}">
+              {{ {'active':'فعال','used':'استفاده‌شده','void':'باطل‌شده'}[c.status] }}
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">هنوز کوپنی نداری.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="dash-card" style="margin-top:20px">
+  <h3>ویرایش پروفایل</h3>
+  <form method="post" action="{{ url_for('profile_update') }}" class="form" style="max-width:420px;margin-top:12px">
+    <label>نام جدید
+      <input type="text" name="name" value="{{ user.name }}" placeholder="نام و نام خانوادگی">
+    </label>
+    <label>رمز عبور جدید (اختیاری)
+      <input type="password" name="password" placeholder="حداقل ۴ کاراکتر">
+    </label>
+    <button class="btn btn-primary" type="submit">ذخیره تغییرات</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}سبد خرید | کافه هارمونی{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>سبد خرید</h1>
+  <p>اقلام انتخابی‌ات رو بررسی کن و سفارش رو نهایی کن.</p>
+</section>
+
+{% if items %}
+  <div class="cart-grid">
+    <div class="cart-list">
+      {% for item in items %}
+        {% set p = item.product %}
+        <div class="cart-row">
+          <div class="order-emoji">
+            {% if p.image %}
+              <img src="{{ url_for('product_image', filename=p.image) }}" alt="{{ p.name }}">
+            {% else %}
+              {{ icon(p.emoji if p.emoji in ['espresso','tea','cold','mint','dessert','chocolate','spark'] else 'cup') }}
+            {% endif %}
+          </div>
+
+          <div class="cart-info">
+            <b>{{ p.name }}</b>
+            <span class="product-cat">{{ p.category }} • {{ p.price|money }}</span>
+            <span class="cart-subtotal">جمع: <b>{{ item.subtotal|money }}</b></span>
+          </div>
+
+          <div class="cart-qty">
+            <form method="post" action="{{ url_for('cart_update', pid=p.id) }}" style="display:inline">
+              <input type="hidden" name="action" value="dec">
+              <button class="qty-btn" type="submit">−</button>
+            </form>
+            <span class="qty-val">{{ item.qty|fa }}</span>
+            <form method="post" action="{{ url_for('cart_update', pid=p.id) }}" style="display:inline">
+              <input type="hidden" name="action" value="inc">
+              <button class="qty-btn" type="submit">+</button>
+            </form>
+          </div>
+
+          <form method="post" action="{{ url_for('cart_update', pid=p.id) }}" style="display:inline">
+            <input type="hidden" name="action" value="remove">
+            <button class="btn btn-danger btn-sm" type="submit">حذف</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+
+    <aside class="cart-summary">
+      <h3>خلاصهٔ سفارش</h3>
+      <div class="summary-row">
+        <span class="muted">تعداد اقلام</span>
+        <b>{{ items|length|fa }}</b>
+      </div>
+      <div class="summary-row">
+        <span class="muted">جمع کل</span>
+        <b class="total">{{ total|money }}</b>
+      </div>
+
+      <form method="post" action="{{ url_for('cart_checkout') }}" style="margin-top:16px">
+        <button class="btn btn-primary btn-block" type="submit">ثبت سفارش و ادامه به پرداخت</button>
+      </form>
+
+      <form method="post" action="{{ url_for('cart_clear') }}" style="margin-top:10px">
+        <button class="btn btn-ghost btn-block" type="submit">خالی کردن سبد</button>
+      </form>
+
+      <p class="muted small" style="margin-top:14px">
+        پس از ثبت سفارش، شماره کارت کافه نمایش داده می‌شه و می‌تونی رسید رو آپلود کنی.
+      </p>
+    </aside>
+  </div>
+{% else %}
+  <div class="card empty-cart">
+    <div class="empty-cart-icon">{{ icon('cart') }}</div>
+    <h2>سبد خریدت خالیه</h2>
+    <p class="muted">برو به منو و قهوه‌های خوشمزه‌ت رو انتخاب کن.</p>
+    <a class="btn btn-primary" href="{{ url_for('menu') }}">رفتن به منو</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}سوالات متداول | کافه هارمونی{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>سوالات متداول</h1>
+  <p>هر چیزی که دربارهٔ سفارش، پرداخت و جایزه می‌خوای بدونی.</p>
+</section>
+
+<div class="faq">
+  <details class="faq-item">
+    <summary>پرداخت چطوریه؟</summary>
+    <p>بعد از ثبت سفارش، شماره کارت کافه نمایش داده می‌شه. مبلغ رو کارت‌به‌کارت کن و عکس رسید رو توی سایت آپلود کن. مدیر بررسی می‌کنه و کوپن صادر می‌شه.</p>
+  </details>
+  <details class="faq-item">
+    <summary>کد تخفیف چطور استفاده کنم؟</summary>
+    <p>موقع ثبت سفارش در صفحهٔ سبد خرید، کد تخفیف رو وارد کن. کد <b>HARMONY10</b> ۱۰٪ تخفیف بهت می‌ده.</p>
+  </details>
+  <details class="faq-item">
+    <summary>جایزهٔ هر ۵ خرید چطوریه؟</summary>
+    <p>هر ۵ خرید تأییدشده (پرداخت‌شده) = یک شکلات رایگان 🍫. وقتی به ۵ خرید رسیدی، توی داشبوردت پیام جایزه آماده می‌شه.</p>
+  </details>
+  <details class="faq-item">
+    <summary>کوپنم رو کجا نشون بدم؟</summary>
+    <p>وقتی سفارشت آماده شد، کوپن متنی (مثل HRM-XXXXXX) توی داشبوردت نمایش داده می‌شه. موقع مراجعه به کافه، کد رو به مسئول نشون بده.</p>
+  </details>
+  <details class="faq-item">
+    <summary>سفارشم چقدر طول می‌کشه؟</summary>
+    <p>بعد از تأیید پرداخت توسط مدیریت، سفارش معمولاً ظرف ۵-۱۰ دقیقه آماده می‌شه.</p>
+  </details>
+</div>
+
+<a class="btn btn-primary" href="{{ url_for('index') }}">بازگشت به خانه</a>
+{% endblock %}

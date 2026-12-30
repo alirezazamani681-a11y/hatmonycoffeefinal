@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}استعلام کوپن | پنل مدیریت{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>استعلام کوپن</h1>
+  <p>کد کوپن را وارد کن تا سفارش و وضعیتش نمایش داده بشه و بتونی باطل کنی.</p>
+</section>
+
+<div class="dash-card" style="max-width:720px">
+  <form method="post" action="{{ url_for('admin_coupon_lookup') }}" class="form" style="margin-bottom:20px">
+    <label>کد کوپن
+      <input type="text" name="code" placeholder="مثلاً HRM-7K3M9A" value="{{ code }}" required>
+    </label>
+    <button class="btn btn-primary" type="submit">استعلام</button>
+  </form>
+
+  {% if coupon %}
+    <div class="admin-order" style="padding:18px 20px">
+      <div class="admin-order-head">
+        <b class="mono">{{ coupon.code }}</b>
+        <span class="badge badge-{{ coupon.status }}">
+          {{ {'active':'فعال','used':'استفاده‌شده','void':'باطل‌شده'}[coupon.status] }}
+        </span>
+        <span class="muted">{{ coupon.created_at }}</span>
+      </div>
+      <div class="admin-order-body">
+        {% if customer %}
+          <div><span class="muted">مشتری:</span> {{ customer.name }} ({{ customer.phone }})</div>
+        {% endif %}
+        {% if order %}
+          <div><span class="muted">سفارش:</span> <b>{{ order.code }}</b></div>
+          <div><span class="muted">اقلام:</span> {{ order.items }}</div>
+          <div><span class="muted">مبلغ:</span> <b>{{ order.total|money }}</b></div>
+          <div><span class="muted">وضعیت سفارش:</span>
+            <span class="badge badge-{{ order.status }}">
+              {{ {'pending':'در انتظار','issued':'کوپن صادر شد','used':'استفاده شد','rejected':'رد شد'}[order.status] }}
+            </span>
+          </div>
+        {% endif %}
+      </div>
+      {% if coupon.status == 'active' %}
+        <div class="admin-order-actions">
+          <form method="post" action="{{ url_for('admin_use_coupon', coupon_id=coupon.id) }}">
+            <button class="btn btn-success" type="submit">استفاده شد</button>
+          </form>
+          <form method="post" action="{{ url_for('admin_void_coupon', coupon_id=coupon.id) }}"
+                onsubmit="return confirm('کوپن باطل شود؟')">
+            <button class="btn btn-danger" type="submit">باطل کردن کوپن</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  {% elif code %}
+    <p class="muted">کوپنی با کد «{{ code }}» پیدا نشد.</p>
+  {% endif %}
+</div>
+
+<a class="btn btn-ghost" href="{{ url_for('admin') }}" style="margin-top:20px">بازگشت به پنل مدیریت</a>
+{% endblock %}

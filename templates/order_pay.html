@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}پرداخت سفارش {{ order.code }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>پرداخت سفارش {{ order.code }}</h1>
+  <p>مبلغ <b>{{ order.total|money }}</b> را کارت‌به‌کارت کن.</p>
+</section>
+
+<div class="pay-grid">
+  <div class="pay-card">
+    <h3>اطلاعات کارت</h3>
+    <div class="card-number" data-copy="{{ CARD_NUMBER }}">
+      {{ CARD_NUMBER }}
+      <span class="copy-hint">برای کپی کلیک کن</span>
+    </div>
+    <p class="muted">بانک: {{ BANK_NAME }}</p>
+    <p class="muted">به نام: {{ CARD_HOLDER }}</p>
+    <p class="muted">مبلغ: <b>{{ order.total|money }}</b></p>
+    <p class="muted small">پس از واریز، رسید را در بخش روبه‌رو آپلود کن.</p>
+  </div>
+
+  <div class="pay-card">
+    <h3>ارسال رسید</h3>
+    <form method="post" action="{{ url_for('order_upload', code=order.code) }}"
+          enctype="multipart/form-data" class="form">
+
+      <label class="upload-box">
+        <input type="file" name="receipt" id="receiptInput" accept="image/*" required>
+        <span class="upload-icon">📷</span>
+        <span class="upload-title">انتخاب عکس رسید</span>
+        <span class="upload-sub">فرمت‌های مجاز: JPG، PNG، WEBP، GIF، BMP، HEIC</span>
+        <span class="upload-name" id="receiptName">فایلی انتخاب نشده</span>
+      </label>
+
+      <div class="upload-preview" id="receiptPreviewWrap" style="display:none">
+        <img id="receiptPreview" src="" alt="پیش‌نمایش رسید">
+      </div>
+
+      <button class="btn btn-primary btn-block" type="submit">ارسال رسید</button>
+    </form>
+
+    <p class="muted small" style="margin-top:12px">
+      وضعیت فعلی:
+      <span class="badge badge-{{ order.status }}">
+        {{ {'pending':'در انتظار بررسی','issued':'کوپن صادر شد','used':'استفاده شد','rejected':'رد شد'}[order.status] }}
+      </span>
+    </p>
+  </div>
+</div>
+
+<div style="margin-top:22px">
+  <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">بازگشت به حساب من</a>
+</div>
+
+<script>
+(function () {
+  const input = document.getElementById('receiptInput');
+  const nameEl = document.getElementById('receiptName');
+  const previewWrap = document.getElementById('receiptPreviewWrap');
+  const preview = document.getElementById('receiptPreview');
+  if (!input) return;
+
+  input.addEventListener('change', () => {
+    const f = input.files && input.files[0];
+    if (!f) {
+      nameEl.textContent = 'فایلی انتخاب نشده';
+      previewWrap.style.display = 'none';
+      return;
+    }
+    nameEl.textContent = f.name;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      preview.src = e.target.result;
+      previewWrap.style.display = 'block';
+    };
+    reader.readAsDataURL(f);
+  });
+})();
+</script>
+{% endblock %}

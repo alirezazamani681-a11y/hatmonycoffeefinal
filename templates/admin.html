@@ -1,0 +1,324 @@
+
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}پنل مدیریت | کافه هارمونی{% endblock %}
+
+{% block content %}
+<section class="page-head admin-head">
+  <div>
+    <h1>پنل مدیریت هارمونی</h1>
+    <p>سفارش‌ها، محصولات، گالری و تنظیمات کافه را مدیریت کن.</p>
+  </div>
+  <a class="btn btn-ghost" href="{{ url_for('admin_logout') }}">خروج از مدیریت</a>
+</section>
+
+<section class="stats-grid">
+  <div class="stat-card"><span class="stat-ico">{{ icon('pending') }}</span><b>{{ stats.pending|fa }}</b><small>در انتظار بررسی</small></div>
+  <div class="stat-card"><span class="stat-ico">{{ icon('receipt') }}</span><b>{{ stats.total_orders|fa }}</b><small>کل سفارش‌ها</small></div>
+  <div class="stat-card"><span class="stat-ico">{{ icon('coupon') }}</span><b>{{ stats.active_coupons|fa }}</b><small>کوپن فعال</small></div>
+  <div class="stat-card"><span class="stat-ico">{{ icon('check') }}</span><b>{{ stats.used_coupons|fa }}</b><small>کوپن استفاده‌شده</small></div>
+  <div class="stat-card"><span class="stat-ico">{{ icon('money') }}</span><b>{{ stats.revenue|money }}</b><small>فروش تأییدشده</small></div>
+  <div class="stat-card"><span class="stat-ico">{{ icon('users') }}</span><b>{{ stats.users|fa }}</b><small>مشتری</small></div>
+</section>
+
+<div class="admin-tabs">
+  <button class="admin-tab active" data-tab="pending">در انتظار بررسی</button>
+  <button class="admin-tab" data-tab="coupons">استعلام کوپن</button>
+  <button class="admin-tab" data-tab="products">محصولات</button>
+  <button class="admin-tab" data-tab="gallery">گالری</button>
+  <button class="admin-tab" data-tab="settings">تنظیمات کافه</button>
+</div>
+
+<!-- PENDING -->
+<div class="admin-panel active" id="tab-pending">
+  <h3>سفارش‌های در انتظار تأیید</h3>
+  {% if pending %}
+    <div class="admin-list">
+      {% for o in pending %}
+        <div class="admin-order">
+          <div class="admin-order-head">
+            <b>{{ o.code }}</b>
+            <span class="badge badge-pending">در انتظار</span>
+            <span class="muted">{{ o.created_at }}</span>
+          </div>
+          <div class="admin-order-body">
+            <div><span class="muted">مشتری:</span> {{ o.user_name }} ({{ o.user_phone }})</div>
+            <div><span class="muted">اقلام:</span> {{ o.items }}</div>
+            <div><span class="muted">مبلغ:</span> <b>{{ o.total|money }}</b></div>
+            {% if o.receipt %}
+              <div><span class="muted">رسید:</span>
+                <a href="{{ url_for('uploaded_file', filename=o.receipt) }}" target="_blank" class="receipt-link">مشاهدهٔ تصویر رسید</a>
+              </div>
+            {% else %}
+              <div class="muted">رسیدی آپلود نشده است.</div>
+            {% endif %}
+          </div>
+          <div class="admin-order-actions">
+            <form method="post" action="{{ url_for('admin_approve', order_id=o.id) }}">
+              <button class="btn btn-success" type="submit">تأیید و صدور کوپن</button>
+            </form>
+            <form method="post" action="{{ url_for('admin_reject', order_id=o.id) }}">
+              <button class="btn btn-danger" type="submit">رد سفارش</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">سفارشی در انتظار بررسی نیست.</p>
+  {% endif %}
+</div>
+
+<!-- COUPONS -->
+<div class="admin-panel" id="tab-coupons">
+  <h3>استعلام کوپن</h3>
+  <p class="muted" style="margin-bottom:14px">
+    کد کوپن را وارد کن تا سفارش، وضعیت و امکان باطل کردن همان‌جا نمایش داده شود.
+  </p>
+
+  <form method="get" action="{{ url_for('admin') }}#tab-coupons" class="form" style="max-width:420px">
+    <label>کد کوپن
+      <input type="text" name="code" placeholder="مثلاً HRM-7K3M9A" value="{{ lookup_code }}">
+    </label>
+    <button class="btn btn-primary" type="submit">استعلام</button>
+  </form>
+
+  {% if lookup_code %}
+    <div style="margin-top:20px">
+      {% if lookup_coupon %}
+        <div class="admin-order">
+          <div class="admin-order-head">
+            <b class="mono">{{ lookup_coupon.code }}</b>
+            <span class="badge badge-{{ lookup_coupon.status }}">
+              {{ {'active':'فعال','used':'استفاده‌شده','void':'باطل‌شده'}[lookup_coupon.status] }}
+            </span>
+            <span class="muted">{{ lookup_coupon.created_at }}</span>
+          </div>
+          <div class="admin-order-body">
+            {% if lookup_customer %}
+              <div><span class="muted">مشتری:</span> {{ lookup_customer.name }} ({{ lookup_customer.phone }})</div>
+            {% endif %}
+            {% if lookup_order %}
+              <div><span class="muted">سفارش:</span> <b>{{ lookup_order.code }}</b></div>
+              <div><span class="muted">اقلام:</span> {{ lookup_order.items }}</div>
+              <div><span class="muted">مبلغ:</span> <b>{{ lookup_order.total|money }}</b></div>
+              <div><span class="muted">وضعیت سفارش:</span>
+                <span class="badge badge-{{ lookup_order.status }}">
+                  {{ {'pending':'در انتظار','issued':'کوپن صادر شد','used':'استفاده شد','rejected':'رد شد'}[lookup_order.status] }}
+                </span>
+              </div>
+            {% endif %}
+          </div>
+          {% if lookup_coupon.status == 'active' %}
+            <div class="admin-order-actions">
+              <form method="post" action="{{ url_for('admin_use_coupon', coupon_id=lookup_coupon.id) }}">
+                <button class="btn btn-success" type="submit">استفاده شد</button>
+              </form>
+              <form method="post" action="{{ url_for('admin_void_coupon', coupon_id=lookup_coupon.id) }}" onsubmit="return confirm('کوپن باطل شود؟')">
+                <button class="btn btn-danger" type="submit">باطل کردن کوپن</button>
+              </form>
+            </div>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="admin-order">
+          <p class="muted">کوپنی با کد «{{ lookup_code }}» پیدا نشد.</p>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+
+<!-- PRODUCTS -->
+<div class="admin-panel" id="tab-products">
+  <h3>محصولات منو</h3>
+  <details class="add-product">
+    <summary>+ افزودن محصول جدید</summary>
+    <form method="post" action="{{ url_for('admin_product_add') }}" enctype="multipart/form-data" class="form form-inline">
+      <label>نام <input name="name" required></label>
+      <label>دسته <input name="category" placeholder="قهوه گرم"></label>
+      <label>قیمت (تومان) <input name="price" required></label>
+      <label>آیکون
+        <select name="emoji">
+          <option value="espresso">قهوه گرم</option>
+          <option value="tea">چای / دمنوش</option>
+          <option value="cold">نوشیدنی سرد</option>
+          <option value="mint">موهیتو / نعناع</option>
+          <option value="dessert">دسر / کیک</option>
+          <option value="chocolate">شکلات / موکا</option>
+          <option value="spark">ویژه</option>
+        </select>
+      </label>
+      <label>موجودی <input name="stock" type="number" value="10" min="0"></label>
+      <label>مواد <input name="ingredients" placeholder="اسپرسو + شیر"></label>
+      <label>توضیحات <input name="description" placeholder="لاته کلاسیک..."></label>
+      <label>عکس <input type="file" name="image" accept="image/*"></label>
+      <button class="btn btn-primary" type="submit">افزودن</button>
+    </form>
+  </details>
+
+  <div class="admin-list">
+    {% for p in products %}
+      <div class="admin-order" style="padding:16px 18px">
+        <form method="post" action="{{ url_for('admin_product_update', pid=p.id) }}" enctype="multipart/form-data" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+          <div style="text-align:center">
+            <div style="width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--cream-3);display:grid;place-items:center">
+              {% if p.image %}
+                <img src="{{ url_for('product_image', filename=p.image) }}" style="width:100%;height:100%;object-fit:cover" alt="">
+              {% else %}
+                {{ icon(p.emoji) }}
+              {% endif %}
+            </div>
+          </div>
+          <label style="flex:2;min-width:160px">نام <input name="name" value="{{ p.name }}" required></label>
+          <label style="flex:1;min-width:110px">دسته <input name="category" value="{{ p.category }}"></label>
+          <label style="width:110px">قیمت <input name="price" value="{{ p.price }}" required></label>
+          <label style="width:90px">موجودی <input name="stock" type="number" min="0" value="{{ p.stock }}"></label>
+          <label style="width:120px">آیکون
+            <select name="emoji">
+              <option value="espresso" {% if p.emoji == 'espresso' %}selected{% endif %}>قهوه گرم</option>
+              <option value="tea" {% if p.emoji == 'tea' %}selected{% endif %}>چای / دمنوش</option>
+              <option value="cold" {% if p.emoji == 'cold' %}selected{% endif %}>نوشیدنی سرد</option>
+              <option value="mint" {% if p.emoji == 'mint' %}selected{% endif %}>موهیتو / نعناع</option>
+              <option value="dessert" {% if p.emoji == 'dessert' %}selected{% endif %}>دسر / کیک</option>
+              <option value="chocolate" {% if p.emoji == 'chocolate' %}selected{% endif %}>شکلات / موکا</option>
+              <option value="spark" {% if p.emoji == 'spark' %}selected{% endif %}>ویژه</option>
+            </select>
+          </label>
+          <label style="flex:2;min-width:160px">مواد <input name="ingredients" value="{{ p.ingredients }}"></label>
+          <label style="flex:2;min-width:180px">توضیحات <input name="description" value="{{ p.description }}"></label>
+          <label style="min-width:150px">عکس جدید <input type="file" name="image" accept="image/*"></label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px">
+            <input type="checkbox" name="active" {% if p.active %}checked{% endif %}> فعال
+          </label>
+          <button class="btn btn-success btn-sm" type="submit">ذخیره</button>
+        </form>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <form method="post" action="{{ url_for('admin_product_stock', pid=p.id, action='dec') }}">
+            <button class="btn btn-ghost btn-sm" type="submit">− موجودی</button>
+          </form>
+          <form method="post" action="{{ url_for('admin_product_stock', pid=p.id, action='inc') }}">
+            <button class="btn btn-ghost btn-sm" type="submit">+ موجودی</button>
+          </form>
+          <form method="post" action="{{ url_for('admin_product_delete', pid=p.id) }}" onsubmit="return confirm('حذف شود؟')">
+            <button class="btn btn-danger btn-sm" type="submit">حذف</button>
+          </form>
+          <span class="muted" style="font-size:11px;align-self:center">شناسه: {{ p.id }}</span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- GALLERY -->
+<div class="admin-panel" id="tab-gallery">
+  <h3>گالری عکس‌های کافه</h3>
+
+  <form method="post"
+        action="{{ url_for('admin_gallery_add') }}"
+        enctype="multipart/form-data"
+        id="galleryUploadForm"
+        class="gallery-upload-form">
+
+    <input type="file" name="image" id="galleryImageInput" accept="image/*" required hidden>
+
+    <label for="galleryImageInput" class="gallery-upload-button">
+      <span class="gallery-upload-icon">＋</span>
+      <span class="gallery-upload-text">
+        <strong>افزودن عکس به گالری</strong>
+        <small>برای انتخاب عکس کلیک کن؛ آپلود خودکار انجام می‌شود</small>
+      </span>
+    </label>
+
+    <div id="galleryUploadStatus" class="gallery-upload-status">
+      هنوز عکسی انتخاب نشده است.
+    </div>
+  </form>
+
+  {% if gallery %}
+    <div class="gallery-grid">
+      {% for g in gallery %}
+        <div class="gallery-item" style="position:relative">
+          <img src="{{ url_for('gallery_image', filename=g) }}" alt="گالری">
+          <form method="post"
+                action="{{ url_for('admin_gallery_delete', filename=g) }}"
+                onsubmit="return confirm('این عکس حذف شود؟')"
+                style="position:absolute;top:8px;left:8px">
+            <button class="btn btn-danger btn-sm" type="submit">حذف</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">هنوز عکسی توی گالری نیست.</p>
+  {% endif %}
+</div>
+
+<!-- SETTINGS -->
+<div class="admin-panel" id="tab-settings">
+  <h3>تنظیمات کافه</h3>
+  <form method="post" action="{{ url_for('admin_settings') }}" class="form" style="max-width:600px">
+    <label>نام کافه <input name="cafe_name" value="{{ settings.cafe_name }}"></label>
+    <label>شماره تماس <input name="cafe_phone" value="{{ settings.cafe_phone }}"></label>
+    <label>آدرس <input name="cafe_address" value="{{ settings.cafe_address }}"></label>
+    <label>اینستاگرام <input name="cafe_instagram" value="{{ settings.cafe_instagram }}"></label>
+    <label>واتساپ <input name="cafe_whatsapp" value="{{ settings.cafe_whatsapp }}"></label>
+    <label>ساعت کاری (متن) <input name="cafe_hours" value="{{ settings.cafe_hours }}"></label>
+    <label>ساعت باز شدن (عدد 0-23) <input name="cafe_open_hour" type="number" value="{{ settings.cafe_open_hour }}"></label>
+    <label>ساعت بسته شدن (عدد 0-24) <input name="cafe_close_hour" type="number" value="{{ settings.cafe_close_hour }}"></label>
+    <label>لینک نقشه (نشان) <input name="cafe_map_url" value="{{ settings.cafe_map_url }}"></label>
+    <label>عنوان مدیریت <input name="manager_title" value="{{ settings.manager_title }}"></label>
+    <label>بج اول <input name="manager_badge_1" value="{{ settings.manager_badge_1 }}"></label>
+    <label>بج دوم <input name="manager_badge_2" value="{{ settings.manager_badge_2 }}"></label>
+    <label>بج سوم <input name="manager_badge_3" value="{{ settings.manager_badge_3 }}"></label>
+    <label>متن معرفی مدیریت
+      <textarea name="cafe_about" rows="4">{{ settings.cafe_about }}</textarea>
+    </label>
+    <label>شماره کارت <input name="card_number" value="{{ settings.card_number }}"></label>
+    <label>صاحب کارت <input name="card_holder" value="{{ settings.card_holder }}"></label>
+    <label>نام بانک <input name="bank_name" value="{{ settings.bank_name }}"></label>
+    <button class="btn btn-primary" type="submit">ذخیره تنظیمات</button>
+  </form>
+</div>
+
+<script>
+(function () {
+  const tabs = document.querySelectorAll('.admin-tab');
+  const panels = document.querySelectorAll('.admin-panel');
+
+  function activateTab(name) {
+    tabs.forEach(function (tab) {
+      tab.classList.toggle('active', tab.dataset.tab === name);
+    });
+
+    panels.forEach(function (panel) {
+      panel.classList.toggle('active', panel.id === 'tab-' + name);
+    });
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      activateTab(tab.dataset.tab);
+    });
+  });
+
+  const input = document.getElementById('galleryImageInput');
+  const form = document.getElementById('galleryUploadForm');
+  const status = document.getElementById('galleryUploadStatus');
+
+  if (input && form) {
+    input.addEventListener('change', function () {
+      if (!input.files || !input.files.length) return;
+
+      status.textContent = 'در حال آپلود عکس: ' + input.files[0].name;
+      status.classList.add('uploading');
+      activateTab('gallery');
+      form.submit();
+    });
+  }
+
+  if (window.location.hash === '#tab-coupons') activateTab('coupons');
+  if (window.location.hash === '#tab-gallery') activateTab('gallery');
+})();
+</script>
+{% endblock %}

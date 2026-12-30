@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ CAFE_NAME }}{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='logo.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% from '_icons.html' import icon %}
+<header class="site-header">
+  <a class="logo" href="{{ url_for('index') }}">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="CAFE HARMONY">
+    <span class="logo-text"><b>{{ CAFE_NAME }}</b><small>CAFE HARMONY</small></span>
+  </a>
+
+  <nav class="site-nav">
+    <a href="{{ url_for('index') }}">خانه</a>
+    <a href="{{ url_for('menu') }}">{{ icon('menu') }} منو</a>
+    <a href="{{ url_for('cart_view') }}" class="cart-link">
+      {{ icon('cart') }} سبد خرید
+      {% if cart_count > 0 %}<span class="cart-badge">{{ cart_count|fa }}</span>{% endif %}
+    </a>
+    <a href="{{ url_for('faq_page') }}">سوالات متداول</a>
+    {% if current_user %}
+      <a href="{{ url_for('dashboard') }}">حساب من</a>
+      <a class="btn btn-ghost" href="{{ url_for('logout') }}">خروج</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">ورود</a>
+      <a class="btn btn-primary" href="{{ url_for('register') }}">ثبت‌نام</a>
+    {% endif %}
+    {% if is_admin %}<a class="admin-pill" href="{{ url_for('admin') }}">پنل مدیریت</a>{% endif %}
+  </nav>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-wrap">
+      {% for cat, msg in messages %}<div class="flash flash-{{ cat }}">{{ msg }}</div>{% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main class="site-main">{% block content %}{% endblock %}</main>
+
+<footer class="site-footer">
+  <div class="footer-info">
+    <span>{{ icon('pending') }} {{ CAFE_HOURS }}</span>
+    <span>{{ icon('users') }} {{ CAFE_PHONE }}</span>
+    <span>{{ icon('check') }} {{ CAFE_ADDRESS }}</span>
+    <span>📷 @{{ CAFE_INSTAGRAM }}</span>
+  </div>
+  <p class="footer-open">
+    {% if IS_OPEN %}
+      <span class="badge badge-active">الان باز است ✅</span>
+    {% else %}
+      <span class="badge badge-rejected">الان بسته است ❌</span>
+    {% endif %}
+  </p>
+  <p>{{ CAFE_NAME }} • هر فنجان، یک لحظه هارمونی ☕</p>
+  <p class="small">پرداخت فقط کارت‌به‌کارت • هر ۵ خرید = ۱ شکلات رایگان</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

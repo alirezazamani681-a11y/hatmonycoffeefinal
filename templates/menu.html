@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}منو | کافه هارمونی{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>منوی کافه هارمونی</h1>
+  <p>هر آنچه برای یک لحظهٔ هماهنگی لازم داری — {{ products|length }} آیتم.</p>
+</section>
+
+<div class="chips" id="catChips" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
+  <button class="admin-tab active" data-cat="all">همه</button>
+  {% for c in cats %}
+    <button class="admin-tab" data-cat="{{ c.category }}">{{ c.category }}</button>
+  {% endfor %}
+</div>
+
+<div class="product-grid" id="menuGrid">
+  {% for p in products %}
+    <div class="product-card" data-cat="{{ p.category }}">
+      <div class="product-emoji">
+        {% if p.image %}
+          <img src="{{ url_for('product_image', filename=p.image) }}" alt="{{ p.name }}">
+        {% else %}
+          {{ icon(p.emoji if p.emoji in ['espresso','tea','cold','mint','dessert','chocolate','spark'] else 'cup') }}
+        {% endif %}
+      </div>
+      <div class="product-body">
+        <h3>{{ p.name }}</h3>
+        <span class="product-cat">{{ p.category }}</span>
+        {% if p.ingredients %}<p class="product-ing">🧾 {{ p.ingredients }}</p>{% endif %}
+        {% if p.description %}<p class="product-desc">{{ p.description }}</p>{% endif %}
+
+        <div class="product-foot">
+          <span class="price">{{ p.price|money }}</span>
+          <form method="post" action="{{ url_for('cart_add', pid=p.id) }}" style="margin-right:auto">
+            <input type="hidden" name="next" value="{{ url_for('menu') }}">
+            <button class="btn btn-primary btn-sm" type="submit">+ افزودن به سبد</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<script>
+document.getElementById('catChips').addEventListener('click', e => {
+  const chip = e.target.closest('.admin-tab');
+  if (!chip) return;
+  document.querySelectorAll('#catChips .admin-tab').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  const cat = chip.dataset.cat;
+  document.querySelectorAll('#menuGrid .product-card').forEach(card => {
+    card.style.display = (cat === 'all' || card.dataset.cat === cat) ? '' : 'none';
+  });
+});
+</script>
+{% endblock %}
